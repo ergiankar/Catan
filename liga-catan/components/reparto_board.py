@@ -328,7 +328,7 @@ def render_reparto_cartas():
         hid = st.session_state.selected_hex
         st.subheader(f"Configurar {hid}")
 
-        options_num = list(range(2, 13))
+        options_num = [n for n in range(2, 13) if n != 7]
         current_num = st.session_state.hex_data[hid]["number"]
         current_res = st.session_state.hex_data[hid]["resource"]
 

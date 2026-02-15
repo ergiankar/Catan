@@ -4,6 +4,16 @@ import os
 import json
 from collections import defaultdict
 
+RESOURCE_EMOJI = {
+    "Piedra": "🪨",
+    "Ladrillos": "🧱",
+    "Ovejas": "🐑",
+    "Madera": "🌲",
+    "Trigo": "🌾",
+    "Moneda": "🪙",
+    "Papel": "📜",
+    "Tela": "🧵",
+}
 POSITIONS_FILE = "posiciones.csv"
 
 
@@ -63,8 +73,8 @@ def show_dados():
     if df.empty:
         st.warning("Aún no hay datos en posiciones.csv. Ve a **PARTIDA → ASIGNAR POSICIONES** y guarda posiciones.")
         return
-
-    dice = st.selectbox("Selecciona el resultado del dado", options=list(range(2, 13)), index=0)
+    dice_options = [n for n in range(2, 13) if n != 7]
+    dice = st.selectbox("Selecciona el resultado del dado", options=dice_options, index=0)
 
     # Acumuladores por jugador
     player_cards = defaultdict(lambda: defaultdict(int))   # player -> resource -> n
@@ -142,9 +152,12 @@ def show_dados():
         # Frase tipo: Jugador "Jean" recibe X cartas de Y...
         parts = []
         for rname, n in sorted(cards.items()):
-            parts.append(f"**{n}** carta(s) de **{rname}**")
+            emoji = RESOURCE_EMOJI.get(rname, "")
+            parts.append(f"{emoji} **{n}** carta(s) de **{rname}**")
+
         for ename, n in sorted(extras.items()):
-            parts.append(f"**{n}** **{ename}**")
+            emoji = RESOURCE_EMOJI.get(ename, "")
+            parts.append(f"{emoji} **{n}** {ename}")
 
         st.markdown(f'### Jugador "{p}" recibe:')
         st.write(" · ".join(parts))
