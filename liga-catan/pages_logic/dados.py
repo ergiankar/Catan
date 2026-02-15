@@ -163,6 +163,41 @@ def catan_effect():
         """,
         unsafe_allow_html=True,
     )
+def robber_animation():
+    components.html(
+        """
+        <div id="robber-container">
+            <div id="robber">🕵️‍♂️💰</div>
+        </div>
+
+        <style>
+        #robber-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        #robber {
+            position: absolute;
+            top: 50%;
+            left: -100px;
+            font-size: 100px;
+            animation: run 3s linear forwards;
+        }
+
+        @keyframes run {
+            0% { left: -120px; transform: translateY(-50%) scaleX(1); }
+            50% { transform: translateY(-50%) scaleX(1.2); }
+            100% { left: 110vw; transform: translateY(-50%) scaleX(1); }
+        }
+        </style>
+        """,
+        height=150  # 👈 MUY IMPORTANTE (no 0)
+    )
 
 def show_dados():
     st.title("🎲 Partida → Dados")
@@ -172,10 +207,10 @@ def show_dados():
         st.warning("Aún no hay datos en posiciones.csv. Ve a **PARTIDA → ASIGNAR POSICIONES** y guarda posiciones.")
         return
 
-    # ✅ Inicialización SIEMPRE dentro de la función
+    # Estado
     st.session_state.setdefault("timer_running", False)
 
-    # Placeholder para poder ocultar/mostrar resultados
+    # Placeholder para ocultar/mostrar la parte de abajo
     result_block = st.empty()
 
     # ---------------- Temporizador ----------------
@@ -184,10 +219,10 @@ def show_dados():
 
     if st.button("🚨 Iniciar temporizador (10s)", type="primary", use_container_width=True, key="timer_start_10s"):
         st.session_state.timer_running = True
-        st.rerun()  # fuerza rerender para ocultar resultados inmediatamente
+        st.rerun()  # oculta la parte de abajo inmediatamente
 
-    # Si está corriendo, ocultamos resultados y hacemos cuenta atrás
     if st.session_state.timer_running:
+        # Ocultar resultados durante el timer
         result_block.empty()
 
         placeholder = st.empty()
@@ -208,18 +243,16 @@ def show_dados():
                 ¡TIEMPO!
             </div>
             """,
-            
             unsafe_allow_html=True,
         )
+
+        # Sonido + efecto Catan
         play_mp3("assets/endTime.mp3")
         catan_effect()
 
         st.success("⏰ Tiempo terminado.")
 
-        st.info("Si no se oyó el sonido (bloqueo del navegador), pulsa aquí:")
-        _beep_button()
-
-        # Fin temporizador -> re-mostrar resultados
+        # Fin del timer (NO rerun aquí, para que el efecto y audio no se corten)
         st.session_state.timer_running = False
 
     st.divider()
@@ -227,9 +260,19 @@ def show_dados():
     # ---------------- RESULTADOS (solo si NO hay temporizador) ----------------
     if not st.session_state.timer_running:
         with result_block.container():
-            dice_options = [n for n in range(2, 13) if n != 7]
+            dice_options = list(range(2, 13))  # incluye 7
             dice = st.selectbox("Selecciona el resultado del dado", options=dice_options, index=0)
 
+            st.subheader(f"Resultado para dado = **{dice}**")
+
+            # 🕶️ LADRÓN
+            if dice == 7:
+                st.error("🕶️ ¡El ladrón ataca Catan!")
+                robber_animation()
+                play_mp3("assets/next.mp3")  # tu mp3 del ladrón
+                return
+
+            # Reparto normal (si NO es 7)
             player_cards = defaultdict(lambda: defaultdict(int))
             player_extras = defaultdict(lambda: defaultdict(int))
 
@@ -247,7 +290,6 @@ def show_dados():
                     data = {}
 
                 hexes = data.get("hexes", {}) or {}
-
                 for _, hv in hexes.items():
                     num = hv.get("number", None)
                     res = hv.get("resource", None)
@@ -256,15 +298,15 @@ def show_dados():
 
                     if int(num) == int(dice):
                         payout = _payout_for(building, res)
-
                         for rname, n in payout["cards"].items():
                             player_cards[player][rname] += n
                         for ename, n in payout["extras"].items():
                             player_extras[player][ename] += n
 
-            st.subheader(f"Resultado para dado = **{dice}**")
-
-            players_sorted = sorted(set(list(player_cards.keys()) + list(player_extras.keys())), key=lambda x: x.lower())
+            players_sorted = sorted(
+                set(list(player_cards.keys()) + list(player_extras.keys())),
+                key=lambda x: x.lower()
+            )
 
             any_rewards = False
             for p in players_sorted:

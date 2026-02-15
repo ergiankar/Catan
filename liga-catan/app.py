@@ -6,6 +6,7 @@ from pages_logic.dados import show_dados
 from pages_logic.clasificacion import show_clasificacion
 from pages_logic.inicio import show_inicio
 from pages_logic.ayuda import show_ayuda
+from pages_logic.podio import show_podio
 
 st.set_page_config(page_title="Liga Catan", page_icon="🏆", layout="wide")
 
@@ -23,7 +24,7 @@ if main == "PARTIDA":
     st.sidebar.markdown("### PARTIDA")
     sub = st.sidebar.radio(
         "Opciones",
-        ["REGISTRAR JUGADORES", "ASIGNAR POSICIONES", "DADOS"],
+        ["REGISTRAR JUGADORES", "ASIGNAR POSICIONES", "DADOS", "PODIO"],
         index=0
     )
 
@@ -41,3 +42,5 @@ elif main == "PARTIDA":
         show_asignar_posiciones()
     elif sub == "DADOS":
         show_dados()
+    elif sub == "PODIO":
+        show_podio()
