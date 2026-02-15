@@ -1,0 +1,4 @@
+player,building,data,date,game_id
+Jean,Poblado,"{""junction"": ""Poblado"", ""hexes"": {""H1"": {""number"": 10, ""resource"": ""Trigo""}, ""H2"": {""number"": 8, ""resource"": ""Madera""}, ""H3"": {""number"": 6, ""resource"": ""Ovejas""}}}",2026-02-15,1a1a7d88
+Jean,Ciudad,"{""junction"": ""Ciudad"", ""hexes"": {""H1"": {""number"": 4, ""resource"": ""Ladrillos""}, ""H2"": {""number"": 4, ""resource"": ""Ladrillos""}, ""H3"": {""number"": 10, ""resource"": ""Ovejas""}}}",2026-02-15,1a1a7d88
+Joseph,Ciudad,"{""junction"": ""Ciudad"", ""hexes"": {""H1"": {""number"": 8, ""resource"": ""Trigo""}, ""H2"": {""number"": 6, ""resource"": ""Madera""}, ""H3"": {""number"": 6, ""resource"": ""Piedra""}}}",2026-02-15,1a1a7d88
